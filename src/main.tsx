@@ -1,6 +1,7 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import { BrowserRouter } from "react-router-dom";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import { AppProviders, AppRoutes } from "./App.tsx";
 import "./i18n";
 import "./index.css";
@@ -14,6 +15,7 @@ const tree = (
         <AppRoutes />
       </AppProviders>
     </BrowserRouter>
+    <SpeedInsights />
   </HelmetProvider>
 );
 

@@ -5,7 +5,8 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 # ── Stage 2: Build ──────────────────────────────────────────
-FROM node:22-alpine AS builder
+# 22.23.5 bundles OpenSSL 3.5.9, which offers the TLS 1.3 hybrid group X25519MLKEM768.
+FROM node:22.23.5-alpine AS builder
 WORKDIR /app
 
 # Static frontend only. The /api backend (server/, api/index.ts) runs as a Vercel Function;
@@ -15,7 +16,10 @@ COPY . .
 RUN npm run build
 
 # ── Stage 3: Serve ─────────────────────────────────────────
-FROM nginx:alpine AS production
+# 1.30.8-alpine is Alpine 3.24. nginx is linked to that OpenSSL 3.5 (built with 3.5.9),
+# whose default group list already prefers X25519MLKEM768. This file server listens on
+# port 80 only and does not terminate TLS.
+FROM nginx:1.30.8-alpine AS production
 
 # Custom nginx config for SPA routing
 COPY --from=builder /app/dist /usr/share/nginx/html

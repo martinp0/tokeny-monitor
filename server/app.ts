@@ -1,6 +1,7 @@
 // Tokeny API: one Hono app behind a single Vercel Function (api/index.ts), same origin as the SPA.
 // Authorization model: every handler resolves the caller (server/auth.ts) and passes that user id
 // to server/repo.ts; there is no client-side database access and no row-level security to rely on.
+import "./tls-groups.js";
 import { Hono, type Context } from "hono";
 import type { Db } from "./db.js";
 import { getDb } from "./db.js";

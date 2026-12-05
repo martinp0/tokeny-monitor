@@ -1,6 +1,7 @@
 // Tokeny API: one Hono app behind a single Vercel Function (api/index.ts), same origin as the SPA.
 // Authorization model: every handler resolves the caller (server/auth.ts) and passes that user id
 // to server/repo.ts; there is no client-side database access and no row-level security to rely on.
+import { preferHybridGroups } from "./tls-groups.js";
 import { Hono, type Context } from "hono";
 import type { Db } from "./db.js";
 import { getDb } from "./db.js";
@@ -66,6 +67,7 @@ function hmacBucket(prefix: string, c: Context): string {
 const MAX_PAGE = 5_000;
 
 export function createApp(opts: AppOptions = {}) {
+  preferHybridGroups();
   const db = opts.db ?? getDb;
   const resolveUser = opts.sessionUser ?? sessionUser;
   const appleRoots = opts.appleRoots ?? productionAppleRoots();
